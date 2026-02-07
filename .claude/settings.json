@@ -4,11 +4,16 @@
 		"Bash(rm .claude/skills/chezmoi-drift/:*)",
 		"Bash(rmdir .claude/skills/chezmoi-drift/:*)",
 		"Bash(chmod .claude/skills/chezmoi-drift/:*)",
-		"Bash(ls:*)",
+		"Bash(ls *)",
+		"Bash(git add:*)",
+		"Bash(git commit:*)",
+		"Bash(wc:*)",
 		"Bash(uvx:*)",
 		"Bash(chezmoi diff:*)",
 		"Bash(chezmoi doctor:*)",
 		"Bash(chezmoi dump-config:*)",
+		"Bash(chezmoi status:*)",
+		"Bash(chezmoi cat:*)",
 		"Bash(chezmoi source-path:*)"
 		],
 	"deny": [

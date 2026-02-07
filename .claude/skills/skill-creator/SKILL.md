@@ -80,6 +80,43 @@ Executable code (Python/Bash/etc.) for tasks that require deterministic reliabil
 - **Benefits**: Token efficient, deterministic, may be executed without loading into context
 - **Note**: Scripts may still need to be read by Claude for patching or environment-specific adjustments
 
+###### Python Scripts with Dependencies
+
+When a skill includes Python scripts that import third-party packages, create a `pyproject.toml` at the skill root so the script can be run via `uvx` with isolated dependency management. This avoids polluting the system Python and removes the need for manual venv setup.
+
+**Pattern:**
+
+1. Place the script at the skill root with an importable name (underscores, not hyphens): `my_tool.py`
+2. Create `pyproject.toml` with a `[project.scripts]` entry point pointing to the module's `main()` function
+3. Use `hatchling` as the build backend with `only-include` to limit what gets packaged
+
+```toml
+[project]
+name = "my-tool"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["rich"]
+
+[project.scripts]
+my-tool = "my_tool:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+only-include = ["my_tool.py"]
+```
+
+**Invocation from SKILL.md:**
+
+```sh
+uvx --from .claude/skills/my-skill my-tool           # run the tool
+uvx --from .claude/skills/my-skill my-tool --flag     # pass arguments
+```
+
+Bash scripts (`scripts/*.sh`) that have no third-party dependencies can remain as plain scripts and do not need this packaging treatment.
+
 ##### References (`references/`)
 
 Documentation and reference material intended to be loaded as needed into context to inform Claude's process and thinking.

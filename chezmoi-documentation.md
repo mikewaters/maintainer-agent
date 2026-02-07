@@ -1,5 +1,5 @@
 This file is a merged representation of a subset of the codebase, containing specifically included files, combined into a single document by Repomix.
-The content has been processed where content has been compressed (code blocks are separated by ⋮---- delimiter).
+The content has been processed where content has been compressed (code blocks are separated by ⋮---- delimiter), security check has been disabled.
 
 # File Summary
 
@@ -33,6 +33,7 @@ The content is organized as follows:
 - Files matching patterns in .gitignore are excluded
 - Files matching default ignore patterns are excluded
 - Content has been compressed - code blocks are separated by ⋮---- delimiter
+- Security check has been disabled - content may contain sensitive information
 - Files are sorted by Git change count (files with more changes are at the bottom)
 
 # Directory Structure
@@ -555,6 +556,225 @@ contains a `.git` directory.
 Command line flags override any values set in the configuration file.
 ````
 
+## File: assets/chezmoi.io/docs/reference/commands/add.md
+````markdown
+# `add` *target*...
+
+Add *target*s to the source state. If any target is already in the source
+state, then its source state is replaced with its current state in the
+destination directory.
+
+## Flags
+
+### `-a`, `--autotemplate`
+
+Automatically generate a template by replacing strings that match variable
+values from the `data` section of the config file with their respective config
+names as a template string. Longer substitutions occur before shorter ones.
+This implies the `--template` option.
+
+!!! warning
+
+    `--autotemplate` uses a greedy algorithm which occasionally generates
+    templates with unwanted variable substitutions. Carefully review any
+    templates it generates.
+
+### `--create`
+
+Add files that should exist, irrespective of their contents.
+
+Sets the `create_` source state attribute on the added file.
+
+A file will be created with the given contents if the file does not exist.
+If the file already exists, then its contents will not be changed.
+This allows for managing files with an initial state but should not be changed
+by chezmoi afterwards.
+
+### `--encrypt`
+
+> Configuration: `add.encrypt`
+
+Encrypt files using the defined encryption method.
+
+### `--exact`
+
+Set the `exact` attribute on added directories.
+
+!!! warning
+
+    Directories with the `exact` attributes are statefully synced between target and source directories.
+    When running `re-add`, any files deleted from the `exact` target directory will be removed from the source directory.
+    Likewise, any files added to the `exact` target directory, will be added to the source directory
+
+### `--follow`
+
+If the last part of a target is a symlink, add the target of the symlink
+instead of the symlink itself.
+
+### `--new`
+
+Create a new file if the target does not exist.
+
+### `-p`, `--prompt`
+
+Interactively prompt before adding each file.
+
+### `-q`, `--quiet`
+
+Suppress warnings about adding ignored entries.
+
+### `--secrets` `ignore`|`warning`|`error`
+
+> Configuration: `add.secrets`
+
+Action to take when a secret is found when adding a file. The default is
+`warning`.
+
+### `-T`, `--template`
+
+Set the `template` attribute on added files and symlinks.
+
+### `--template-symlinks`
+
+> Configuration: `add.templateSymlinks`
+
+When adding symlink to an absolute path in the source directory or destination
+directory, create a symlink template with `.chezmoi.sourceDir` or
+`.chezmoi.homeDir`. This is useful for creating portable absolute symlinks.
+
+## Common flags
+
+### `-x`, `--exclude` *types*
+
+--8<-- "common-flags/exclude.md"
+
+### `-f`, `--force`
+
+Add *target*s, even if doing so would cause a source template to be
+overwritten.
+
+### `-i`, `--include` *types*
+
+--8<-- "common-flags/include.md"
+
+### `-r`, `--recursive`
+
+--8<-- "common-flags/recursive.md:default-true"
+
+## Examples
+
+```sh
+chezmoi add ~/.bashrc
+chezmoi add ~/.gitconfig --template
+chezmoi add ~/.ssh/id_rsa --encrypt
+chezmoi add ~/.vim --recursive
+chezmoi add ~/.oh-my-zsh --exact --recursive
+```
+
+## Notes
+
+!!! bug
+
+    `chezmoi add` will fail if the entry being added is in a directory
+    implicitly created by an [external][external]. See [issue #1574][issue-1574]
+    for details.
+
+!!! warning
+
+    `chezmoi add --exact --recursive DIR` works in predictable but surprising
+    ways and its use is not recommended for nested directories without taking
+    precautions.
+
+    If you have not previously added any files from `~/.config` to chezmoi and
+    run `chezmoi add --exact --recursive ~/.config/nvim`, chezmoi will consider
+    all files under `~/.config` to be managed, and any file *not* in
+    `~/.config/nvim` will be removed on your next `chezmoi apply`. This is
+    because `~/.config/nvim` is added as:
+
+    ```text
+    exact_dot_config/
+        exact_nvim/
+          exact_lua/
+            …
+          …
+    ```
+
+    To prevent this, add a `.keep` file *first* before adding the subdirectory
+    recursively.
+
+    ```sh
+    touch ~/.config/.keep
+    chezmoi add ~/.config/.keep
+    chezmoi add --recursive --exact ~/.config/nvim
+    ```
+
+    See [issue #4223][issue-4223] for details.
+
+[external]: /reference/special-files/chezmoiexternal-format.md
+[issue-1574]: https://github.com/twpayne/chezmoi/issues/1574
+[issue-4223]: https://github.com/twpayne/chezmoi/issues/4223
+````
+
+## File: assets/chezmoi.io/docs/reference/commands/age-keygen.md
+````markdown
+# `age-keygen` [*identity-file*]
+
+Generate an age identity or convert an age identity to an age recipient.
+
+## Flags
+
+### `--pq`
+
+Generate a post-quantum key pair.
+
+### `-y`, `--convert`
+
+Read an identity file *identity-file* or the standard input and print its
+recipient instead of generating an age identity.
+
+## Examples
+
+```sh
+chezmoi age-keygen
+chezmoi age-keygen -o identity.txt
+chezmoi age-keygen -y identity.txt
+```
+````
+
+## File: assets/chezmoi.io/docs/reference/commands/age.md
+````markdown
+# `age`
+
+<!-- markdownlint-disable no-duplicate-heading -->
+
+Interact with age's passphrase-based encryption.
+
+## Subcommands
+
+### `age encrypt` [*file*...]
+
+Encrypt file or standard input.
+
+#### `-p`, `--passphrase`
+
+Decrypt with a passphrase.
+
+### `age decrypt` [*file*...]
+
+Decrypt file or standard input.
+
+#### `-p`, `--passphrase`
+
+Decrypt with a passphrase.
+
+## Examples
+
+```sh
+chezmoi age encrypt --passphrase plaintext.txt > ciphertext.txt
+chezmoi age decrypt --passphrase ciphertext.txt > decrypted-ciphertext.txt
+```
+````
+
 ## File: assets/chezmoi.io/docs/reference/commands/apply.md
 ````markdown
 # `apply` [*target*...]
@@ -719,6 +939,71 @@ chezmoi cd ~/.config
 ```
 ````
 
+## File: assets/chezmoi.io/docs/reference/commands/chattr.md
+````markdown
+# `chattr` *modifier* *target*...
+
+Change the attributes and/or type of *target*s. *modifier* specifies what to
+modify.
+
+See [attributes][attributes] for a description of each attribute.
+
+Add attributes by specifying them or their abbreviations directly, optionally
+prefixed with a plus sign (`+`). Remove attributes by prefixing them or their
+attributes with the string `no` or a minus sign (`-`). The available attribute
+modifiers and their abbreviations are:
+
+| Attribute modifier | Abbreviation |
+| ------------------ | ------------ |
+| `after`            | `a`          |
+| `before`           | `b`          |
+| `empty`            | `e`          |
+| `encrypted`        | *none*       |
+| `exact`            | *none*       |
+| `executable`       | `x`          |
+| `external`         | *none*       |
+| `once`             | `o`          |
+| `onchange`         | *none*       |
+| `private`          | `p`          |
+| `readonly`         | `r`          |
+| `remove`           | *none*       |
+| `template`         | `t`          |
+
+The type of a target can be changed using a type modifier:
+
+| Type modifier |
+| ------------- |
+| `create`      |
+| `modify`      |
+| `script`      |
+| `symlink`     |
+
+The negative form of type modifiers, e.g. `nocreate`, changes the target to be
+a regular file if it is of that type, otherwise the type is left unchanged.
+
+Multiple modifications may be specified by separating them with a comma (`,`).
+If you use the `-`*modifier* form then you must put *modifier* after a `--` to
+prevent chezmoi from interpreting `-`*modifier* as an option.
+
+## Common flags
+
+### `-r`, `--recursive`
+
+--8<-- "common-flags/recursive.md:default-false"
+
+## Examples
+
+```sh
+chezmoi chattr template ~/.bashrc
+chezmoi chattr noempty ~/.profile
+chezmoi chattr private,template ~/.netrc
+chezmoi chattr -- -x ~/.zshrc
+chezmoi chattr +create,+private ~/.kube/config
+```
+
+[attributes]: /reference/source-state-attributes.md
+````
+
 ## File: assets/chezmoi.io/docs/reference/commands/completion.md
 ````markdown
 # `completion` *shell*
@@ -865,6 +1150,73 @@ chezmoi diff ~/.bashrc
 ```
 ````
 
+## File: assets/chezmoi.io/docs/reference/commands/docker.md
+````markdown
+# `docker`
+
+<!-- markdownlint-disable no-duplicate-heading -->
+
+!!! Warning
+
+    `docker` is an experimental command.
+
+!!! Hint
+
+    To use [podman](https://podman.io/) instead of Docker, set the
+    `docker.command` configuration variable to `podman`.
+
+Install chezmoi, run `chezmoi init --apply`, and optionally execute your shell
+in [Docker](https://docker.com/) containers.
+
+## Subcommands
+
+### `exec` *container-id* *init-args*...
+
+Install chezmoi, run `chezmoi init --apply *init-args*`, and execute your shell
+in the existing Docker container *container-id*.
+
+#### Flags
+
+##### `-i`, `--interactive`
+
+Keep stdin open even if not attached.
+
+##### `-p`, `--package-manager` *package-manager*
+
+Install chezmoi using *package-manager*, if possible. Valid values for
+*package-manager* include `apk`, `apt-get`, `brew`, `dnf`, `nix-env`, `pacman`,
+`port`, `pkg`, `rpm`, `snap`, `xbps-install`, and `zypper`. Otherwise, fall back
+to `curl` or `wget` installation. If neither `curl` nor `wget` are installed
+then install them with *package-manager*.
+
+##### `-s`, `--shell`
+
+After installing chezmoi, initializing your dotfiles, execute your shell. This
+is the default.
+
+### `run` *image-id* *init-args*...
+
+Create a new Docker container using *image-id*, and in it, install chezmoi, run
+`chezmoi init --apply *init-args*`, and execute your shell.
+
+#### Flags
+
+##### `-p`, `--package-manager` *package-manager*
+
+Install chezmoi using *package-manager*, if possible. Valid values for
+*package-manager* include `apk`, `apt-get`, `brew`, `dnf`, `nix-env`, `pacman`,
+`port`, `pkg`, `rpm`, `snap`, `xbps-install`, and `zypper`. Otherwise, fall back
+to `curl` or `wget` installation. If neither `curl` nor `wget` are installed
+then install them with *package-manager*.
+
+## Examples
+
+```sh
+chezmoi docker exec $CONTAINER_ID $GITHUB_USERNAME
+chezmoi docker run -p apk alpine:latest $GITHUB_USERNAME
+```
+````
+
 ## File: assets/chezmoi.io/docs/reference/commands/doctor.md
 ````markdown
 # `doctor`
@@ -986,6 +1338,93 @@ re-encrypted.
   ```sh
   chezmoi edit-encrypted encrypted_file
   ```
+````
+
+## File: assets/chezmoi.io/docs/reference/commands/edit.md
+````markdown
+# `edit` [*target*...]
+
+Edit the source state of *target*s, which must be files or symlinks. If no
+targets are given then the working tree of the source directory is opened.
+
+Encrypted files are decrypted to a private temporary directory and the editor
+is invoked with the decrypted file. When the editor exits the edited decrypted
+file is re-encrypted and replaces the original file in the source state.
+
+If the operating system supports hard links, then the edit command invokes the
+editor with filenames which match the target filename, unless the
+`edit.hardlink` configuration variable is set to `false` or the
+`--hardlink=false` command line flag is set. Templates preserve their `.tmpl`
+extension so editors can highlight them as templates.
+
+!!! hint
+
+    Depending on your editor, you can set the format of a file in the file itself
+    using a [modeline][modelines]. This can be useful if you want to syntax
+    highlight a template as a different format.
+
+## Flags
+
+### `-a`, `--apply`
+
+> Configuration: `edit.apply`
+
+Apply target immediately after editing. Ignored if there are no targets.
+
+### `--hardlink` *bool*
+
+> Configuration: `edit.hardlink`
+
+Invoke the editor with a hard link to the source file with a name matching the
+target filename. This can help the editor determine the type of the file
+correctly. This is the default.
+
+!!! hint
+
+    Creating hardlinks is not possible between different filesystems. Hence,
+    if your [`tempDir`][tempdir] resides on a different filesystem (e.g. a
+    [tmpfs][tmpfs], which is sometimes used for `/tmp`), this will not work.
+
+### `--watch`
+
+> Configuration: `edit.watch`
+
+Automatically apply changes when files are saved, with the following limitations:
+
+* Only available when `chezmoi edit` is invoked with arguments (i.e.
+  argument-free `chezmoi edit` is not supported).
+* All edited files are applied when any file is saved.
+* Only the edited files are watched, not any dependent files (e.g.
+  `.chezmoitemplates` and `include`d files in templates are not watched).
+* Only works on operating systems supported by [fsnotify][fsnotify].
+* Only works if `edit.hardlink` is enabled and works.
+
+## Common flags
+
+### `-x`, `--exclude` *types*
+
+--8<-- "common-flags/exclude.md"
+
+### `-i`, `--include` *types*
+
+--8<-- "common-flags/include.md"
+
+### `--init`
+
+--8<-- "common-flags/init.md"
+
+## Examples
+
+  ```sh
+  chezmoi edit ~/.bashrc
+  chezmoi edit ~/.bashrc --apply
+  chezmoi edit
+  ```
+
+[fsnotify]: https://github.com/fsnotify/fsnotify
+[modelines]: https://vimhelp.org/options.txt.html#auto-setting
+[tempdir]: /reference/configuration-file/variables.md#tempdir
+[tmpfs]: https://en.wikipedia.org/wiki/Tmpfs
 ````
 
 ## File: assets/chezmoi.io/docs/reference/commands/encrypt.md
@@ -1620,6 +2059,75 @@ The `rm` command has been removed. Use the [`forget` command][forget] or the
 [destroy]: /reference/commands/destroy.md
 ````
 
+## File: assets/chezmoi.io/docs/reference/commands/secret.md
+````markdown
+# `secret`
+
+<!-- markdownlint-disable no-duplicate-heading -->
+
+Run a secret manager's CLI, passing any extra arguments to the secret manager's
+CLI. This is primarily for verifying chezmoi's integration with a custom secret
+manager. Normally you would use chezmoi's existing template functions to retrieve secrets.
+
+!!! note
+
+    If you need to pass flags to the secret manager's CLI you must separate
+    them with `--` to prevent chezmoi from interpreting them.
+
+## Subcommands
+
+### `secret keyring delete`
+
+#### `--service` *string*
+
+Name of the service.
+
+#### `--user` *string*
+
+Name of the user.
+
+### `secret keyring get`
+
+#### `--service` *string*
+
+Name of the service.
+
+#### `--user` *string*
+
+Name of the user.
+
+### `secret keyring set`
+
+#### `--service` *string*
+
+Name of the service.
+
+#### `--user` *string*
+
+Name of the user.
+
+#### `--value` *string*
+
+New value.
+
+## Examples
+
+```sh
+chezmoi secret keyring set --service=service --user=user --value=password
+chezmoi secret keyring get --service=service --user=user
+chezmoi secret keyring delete --service=service --user=user
+```
+
+## Notes
+
+!!! warning
+
+    On FreeBSD, the `secret keyring` command is only available if chezmoi was
+    compiled with cgo enabled. The official release binaries of chezmoi are
+    **not** compiled with cgo enabled, and `secret keyring` command is not
+    available.
+````
+
 ## File: assets/chezmoi.io/docs/reference/commands/source-path.md
 ````markdown
 # `source-path` [*target*...]
@@ -1807,6 +2315,45 @@ chezmoi target-path ~/.local/share/chezmoi/dot_zshrc
 # `unmanage` *target*...
 
 `unmanage` is an alias for `forget` for symmetry with `manage`.
+````
+
+## File: assets/chezmoi.io/docs/reference/commands/unmanaged.md
+````markdown
+# `unmanaged` [*path*...]
+
+List all unmanaged files in *path*s. When no *path*s are supplied, list all
+unmanaged files in the destination directory.
+
+It is an error to supply *path*s that are not found on the file system.
+
+## Common flags
+
+### `-x`, `--exclude` *types*
+
+--8<-- "common-flags/exclude.md"
+
+### `-i`, `--include` *types*
+
+--8<-- "common-flags/include.md"
+
+### `-0`, `--nul-path-separator`
+
+--8<-- "common-flags/nul-path-separator.md"
+
+### `-p`, `--path-style` *style*
+
+--8<-- "common-flags/path-style.md:no-source-tree"
+
+### `-t`, `--tree`
+
+--8<-- "common-flags/tree.md"
+
+## Examples
+
+```sh
+chezmoi unmanaged
+chezmoi unmanaged ~/.config/chezmoi ~/.ssh
+```
 ````
 
 ## File: assets/chezmoi.io/docs/reference/commands/update.md
@@ -2072,6 +2619,100 @@ the extension of the config file name, but can be overridden with the
 [json]: https://www.json.org/json-en.html
 [toml]: https://github.com/toml-lang/toml
 [yaml]: https://yaml.org/
+````
+
+## File: assets/chezmoi.io/docs/reference/configuration-file/interpreters.md
+````markdown
+# Interpreters
+
+<!-- FIXME: some of the following needs to be moved to the how-to -->
+
+The execution of scripts and hooks on Windows depends on the file extension.
+Windows will natively execute scripts with a `.bat`, `.cmd`, `.com`, and `.exe`
+extensions. Other extensions require an interpreter, which must be in your
+`%PATH%`.
+
+The default script interpreters are:
+
+| Extension | Command      | Arguments       |
+| --------- | ------------ | --------------- |
+| `.nu`     | `nu`         | *none*          |
+| `.pl`     | `perl`       | *none*          |
+| `.py`     | `python3`    | *none*          |
+| `.ps1`    | `pwsh`       | `-NoLogo -File` |
+| `.rb`     | `ruby`       | *none*          |
+
+Script interpreters can be added or overridden by adding the corresponding
+extension (without the leading dot) as a key under the `interpreters`
+section of the configuration file.
+
+!!! note
+
+    The leading `.` is dropped from *extension*, for example to specify the
+    interpreter for `.pl` files you configure `interpreters.pl` (where `.`
+    in this case just means "a child of" in the configuration file, however
+    that is specified in your preferred format).
+
+!!! example
+
+    To change the Python interpreter to `C:\Python39\python3.exe` and add a
+    Tcl/Tk interpreter, include the following in your config file:
+
+    ```toml title="~/.config/chezmoi/chezmoi.toml"
+    [interpreters.py]
+        command = 'C:\Python39\python3.exe'
+    [interpreters.tcl]
+        command = "tclsh"
+    ```
+
+    Or if using YAML:
+
+    ```yaml title="~/.config/chezmoi/chezmoi.yaml"
+    interpreters:
+      py:
+        command: "C:\Python39\python3.exe"
+      tcl:
+        command: "tclsh"
+    ```
+
+    Note that the TOML version can also be written like this, which
+    resembles the YAML version more and makes it clear that the key
+    for each file extension should not have a leading `.`:
+
+    ```toml title="~/.config/chezmoi/chezmoi.toml"
+    [interpreters]
+    py = { command = 'C:\Python39\python3.exe' }
+    tcl = { command = "tclsh" }
+    ```
+
+!!! info "PowerShell Core Installation"
+
+    PowerShell Core (`pwsh`) must be installed separately on most systems.
+    If you don't have it installed:
+
+    - **Windows**: Download from [PowerShell releases](https://github.com/PowerShell/PowerShell/releases)
+      or install via `winget install Microsoft.PowerShell`
+    - **Linux/macOS**: Follow instructions at [Installing PowerShell](https://learn.microsoft.com/powershell/scripting/install/installing-powershell)
+
+!!! note
+
+    chezmoi defaults to PowerShell Core (`pwsh`) for `.ps1` scripts as it
+    provides better UTF-8 support and cross-platform compatibility. On Windows,
+    if `pwsh` is not available, chezmoi will automatically fall back to Windows
+    PowerShell (`powershell`).
+
+    To explicitly use Windows PowerShell instead of the automatic selection,
+    include the following in your config file:
+
+    ```toml title="~/.config/chezmoi/chezmoi.toml"
+    [interpreters.ps1]
+        command = "powershell"
+        args = ["-NoLogo"]
+    ```
+
+If the script in the source state is a template (with a `.tmpl` extension), then
+chezmoi will strip the `.tmpl` extension and use the next remaining extension to
+determine the interpreter to use.
 ````
 
 ## File: assets/chezmoi.io/docs/reference/configuration-file/pinentry.md
@@ -5146,6 +5787,17 @@ user's keyring.
     empty string.
 ````
 
+## File: assets/chezmoi.io/docs/reference/templates/lastpass-functions/index.md
+````markdown
+# LastPass functions
+
+The `lastpass*` template functions return structured data from
+[LastPass][lastpass] using the [LastPass CLI][cli] (`lpass`).
+
+[lastpass]: https://lastpass.com/
+[cli]: https://lastpass.github.io/lastpass-cli/lpass.1.html
+````
+
 ## File: assets/chezmoi.io/docs/reference/templates/lastpass-functions/lastpass.md
 ````markdown
 # `lastpass` *id*
@@ -5303,6 +5955,51 @@ using [passhole][passhole]'s `ph` command.
 
 [keepass]: https://keepass.info/
 [passhole]: https://github.com/Evidlo/passhole
+````
+
+## File: assets/chezmoi.io/docs/reference/templates/protonpass-functions/index.md
+````markdown
+# Proton Pass
+
+The `protonPass*` template functions return structured data from [Proton
+Pass][protonpass] using the [Proton Pass CLI][protonpass-cli] (`pass-cli`).
+
+[protonpass]: https://proton.me/pass
+[protonpass-cli]: https://protonpass.github.io/pass-cli/
+````
+
+## File: assets/chezmoi.io/docs/reference/templates/protonpass-functions/protonPass.md
+````markdown
+# `protonPass` *uri*
+
+`protonPass` returns the item associated with *uri* from [Proton
+Pass][protonpass] using the [Proton Pass CLI][protonpass-cli].
+
+!!! example
+
+    ```
+    {{ protonPass "pass://$SHARE_ID/$ITEM_ID/$FIELD" }}
+    ```
+
+[protonpass]: https://proton.me/pass
+[protonpass-cli]: https://protonpass.github.io/pass-cli/
+````
+
+## File: assets/chezmoi.io/docs/reference/templates/protonpass-functions/protonPassJSON.md
+````markdown
+# `protonPassJSON` *uri*
+
+`protonPassJSON` returns the structured data associated with *uri* from [Proton
+Pass][protonpass] using the [Proton Pass CLI][protonpass-cli].
+
+!!! example
+
+    ```
+    {{ (protonPassJSON "pass://$SHARE_ID/$ITEM_ID").item.content.content.key.password }}
+    ```
+
+[protonpass]: https://proton.me/pass
+[protonpass-cli]: https://protonpass.github.io/pass-cli/
 ````
 
 ## File: assets/chezmoi.io/docs/reference/templates/secret-functions/index.md
@@ -5692,6 +6389,79 @@ such a binary is found then chezmoi will execute it. Otherwise, chezmoi will
 report an unknown command error.
 ````
 
+## File: assets/chezmoi.io/docs/reference/source-state-attributes.md
+````markdown
+# Source state attributes
+
+chezmoi stores the source state of files, symbolic links, and directories in
+regular files and directories in the source directory (`~/.local/share/chezmoi`
+by default). This location can be overridden with the `-S` flag or by giving a
+value for `sourceDir` in the configuration file. Directory targets are
+represented as directories in the source state. All other target types are
+represented as files in the source state. Some state is encoded in the source
+file names.
+
+Attributes can be changed by renaming the file in the source state or with the
+[chattr][chattr] command.
+
+The following prefixes and suffixes are special, and are collectively referred
+to as "attributes":
+
+| Prefix        | Effect                                                                                           |
+| ------------- | ------------------------------------------------------------------------------------------------ |
+| `after_`      | Run script after updating the destination                                                        |
+| `before_`     | Run script before updating the destination                                                       |
+| `create_`     | Ensure that the file exists, and create it with contents if it does not                          |
+| `dot_`        | Rename to use a leading dot, e.g. `dot_foo` becomes `.foo`                                       |
+| `empty_`      | Ensure the file exists, even if is empty. By default, empty files are removed                    |
+| `encrypted_`  | Encrypt the file in the source state                                                             |
+| `external_`   | Ignore attributes in child entries                                                               |
+| `exact_`      | Remove anything not managed by chezmoi                                                           |
+| `executable_` | Add executable permissions to the target file                                                    |
+| `literal_`    | Stop parsing prefix attributes                                                                   |
+| `modify_`     | Treat the contents as a script that modifies an existing file                                    |
+| `once_`       | Only run the script if its contents have not been run successfully before                        |
+| `onchange_`   | Only run the script if its contents have not been run successfully before with the same filename |
+| `private_`    | Remove all group and world permissions from the target file or directory                         |
+| `readonly_`   | Remove all write permissions from the target file or directory                                   |
+| `remove_`     | Remove the file or symlink if it exists or the directory if it is empty                          |
+| `run_`        | Treat the contents as a script to run                                                            |
+| `symlink_`    | Create a symlink instead of a regular file                                                       |
+
+| Suffix     | Effect                                              |
+| ---------- | --------------------------------------------------- |
+| `.literal` | Stop parsing suffix attributes                      |
+| `.tmpl`    | Treat the contents of the source file as a template |
+
+Different target types allow different prefixes and suffixes. The order of
+prefixes is important.
+
+| Target type      | Source type | Allowed prefixes in order                                                         | Allowed suffixes |
+| ---------------- | ----------- | --------------------------------------------------------------------------------- | ---------------- |
+| Directory        | Directory   | `remove_`, `external_`, `exact_`, `private_`, `readonly_`, `dot_`                 | *none*           |
+| Regular file     | File        | `encrypted_`, `private_`, `readonly_`, `empty_`, `executable_`, `dot_`            | `.tmpl`          |
+| Create file      | File        | `create_`, `encrypted_`, `private_`, `readonly_`, `empty_`, `executable_`, `dot_` | `.tmpl`          |
+| Modify file      | File        | `modify_`, `encrypted_`, `private_`, `readonly_`, `executable_`, `dot_`           | `.tmpl`          |
+| Remove file      | File        | `remove_`, `dot_`                                                                 | *none*           |
+| Script           | File        | `run_`, `once_` or `onchange_`, `before_` or `after_`                             | `.tmpl`          |
+| Symbolic link    | File        | `symlink_`, `dot_`                                                                | `.tmpl`          |
+
+The `literal_` prefix and `.literal` suffix can appear anywhere and stop
+attribute parsing. This permits filenames that would otherwise conflict with
+chezmoi's attributes to be represented.
+
+In addition, if the source file is encrypted, the suffix `.age` (when age
+encryption is used) or `.asc` (when gpg encryption is used) is stripped. These
+suffixes can be overridden with the `age.suffix` and `gpg.suffix` configuration
+variables.
+
+chezmoi ignores all files and directories in the source directory that begin
+with a `.` with the exception of files and directories that begin with
+`.chezmoi`.
+
+[chattr]: /reference/commands/chattr.md
+````
+
 ## File: assets/chezmoi.io/docs/reference/target-types.md
 ````markdown
 # Target types
@@ -5828,773 +6598,4 @@ If you're contributing to chezmoi, then please read the [developer guide](https:
 ## License
 
 MIT
-````
-
-## File: assets/chezmoi.io/docs/reference/commands/add.md
-````markdown
-# `add` *target*...
-
-Add *target*s to the source state. If any target is already in the source
-state, then its source state is replaced with its current state in the
-destination directory.
-
-## Flags
-
-### `-a`, `--autotemplate`
-
-Automatically generate a template by replacing strings that match variable
-values from the `data` section of the config file with their respective config
-names as a template string. Longer substitutions occur before shorter ones.
-This implies the `--template` option.
-
-!!! warning
-
-    `--autotemplate` uses a greedy algorithm which occasionally generates
-    templates with unwanted variable substitutions. Carefully review any
-    templates it generates.
-
-### `--create`
-
-Add files that should exist, irrespective of their contents.
-
-Sets the `create_` source state attribute on the added file.
-
-A file will be created with the given contents if the file does not exist.
-If the file already exists, then its contents will not be changed.
-This allows for managing files with an initial state but should not be changed
-by chezmoi afterwards.
-
-### `--encrypt`
-
-> Configuration: `add.encrypt`
-
-Encrypt files using the defined encryption method.
-
-### `--exact`
-
-Set the `exact` attribute on added directories.
-
-!!! warning
-
-    Directories with the `exact` attributes are statefully synced between target and source directories.
-    When running `re-add`, any files deleted from the `exact` target directory will be removed from the source directory.
-    Likewise, any files added to the `exact` target directory, will be added to the source directory
-
-### `--follow`
-
-If the last part of a target is a symlink, add the target of the symlink
-instead of the symlink itself.
-
-### `--new`
-
-Create a new file if the target does not exist.
-
-### `-p`, `--prompt`
-
-Interactively prompt before adding each file.
-
-### `-q`, `--quiet`
-
-Suppress warnings about adding ignored entries.
-
-### `--secrets` `ignore`|`warning`|`error`
-
-> Configuration: `add.secrets`
-
-Action to take when a secret is found when adding a file. The default is
-`warning`.
-
-### `-T`, `--template`
-
-Set the `template` attribute on added files and symlinks.
-
-### `--template-symlinks`
-
-> Configuration: `add.templateSymlinks`
-
-When adding symlink to an absolute path in the source directory or destination
-directory, create a symlink template with `.chezmoi.sourceDir` or
-`.chezmoi.homeDir`. This is useful for creating portable absolute symlinks.
-
-## Common flags
-
-### `-x`, `--exclude` *types*
-
---8<-- "common-flags/exclude.md"
-
-### `-f`, `--force`
-
-Add *target*s, even if doing so would cause a source template to be
-overwritten.
-
-### `-i`, `--include` *types*
-
---8<-- "common-flags/include.md"
-
-### `-r`, `--recursive`
-
---8<-- "common-flags/recursive.md:default-true"
-
-## Examples
-
-```sh
-chezmoi add ~/.bashrc
-chezmoi add ~/.gitconfig --template
-chezmoi add ~/.ssh/id_rsa --encrypt
-chezmoi add ~/.vim --recursive
-chezmoi add ~/.oh-my-zsh --exact --recursive
-```
-
-## Notes
-
-!!! bug
-
-    `chezmoi add` will fail if the entry being added is in a directory
-    implicitly created by an [external][external]. See [issue #1574][issue-1574]
-    for details.
-
-!!! warning
-
-    `chezmoi add --exact --recursive DIR` works in predictable but surprising
-    ways and its use is not recommended for nested directories without taking
-    precautions.
-
-    If you have not previously added any files from `~/.config` to chezmoi and
-    run `chezmoi add --exact --recursive ~/.config/nvim`, chezmoi will consider
-    all files under `~/.config` to be managed, and any file *not* in
-    `~/.config/nvim` will be removed on your next `chezmoi apply`. This is
-    because `~/.config/nvim` is added as:
-
-    ```text
-    exact_dot_config/
-        exact_nvim/
-          exact_lua/
-            …
-          …
-    ```
-
-    To prevent this, add a `.keep` file *first* before adding the subdirectory
-    recursively.
-
-    ```sh
-    touch ~/.config/.keep
-    chezmoi add ~/.config/.keep
-    chezmoi add --recursive --exact ~/.config/nvim
-    ```
-
-    See [issue #4223][issue-4223] for details.
-
-[external]: /reference/special-files/chezmoiexternal-format.md
-[issue-1574]: https://github.com/twpayne/chezmoi/issues/1574
-[issue-4223]: https://github.com/twpayne/chezmoi/issues/4223
-````
-
-## File: assets/chezmoi.io/docs/reference/commands/age-keygen.md
-````markdown
-# `age-keygen` [*identity-file*]
-
-Generate an age identity or convert an age identity to an age recipient.
-
-## Flags
-
-### `--pq`
-
-Generate a post-quantum key pair.
-
-### `-y`, `--convert`
-
-Read an identity file *identity-file* or the standard input and print its
-recipient instead of generating an age identity.
-
-## Examples
-
-```sh
-chezmoi age-keygen
-chezmoi age-keygen -o identity.txt
-chezmoi age-keygen -y identity.txt
-```
-````
-
-## File: assets/chezmoi.io/docs/reference/commands/edit.md
-````markdown
-# `edit` [*target*...]
-
-Edit the source state of *target*s, which must be files or symlinks. If no
-targets are given then the working tree of the source directory is opened.
-
-Encrypted files are decrypted to a private temporary directory and the editor
-is invoked with the decrypted file. When the editor exits the edited decrypted
-file is re-encrypted and replaces the original file in the source state.
-
-If the operating system supports hard links, then the edit command invokes the
-editor with filenames which match the target filename, unless the
-`edit.hardlink` configuration variable is set to `false` or the
-`--hardlink=false` command line flag is set. Templates preserve their `.tmpl`
-extension so editors can highlight them as templates.
-
-!!! hint
-
-    Depending on your editor, you can set the format of a file in the file itself
-    using a [modeline][modelines]. This can be useful if you want to syntax
-    highlight a template as a different format.
-
-## Flags
-
-### `-a`, `--apply`
-
-> Configuration: `edit.apply`
-
-Apply target immediately after editing. Ignored if there are no targets.
-
-### `--hardlink` *bool*
-
-> Configuration: `edit.hardlink`
-
-Invoke the editor with a hard link to the source file with a name matching the
-target filename. This can help the editor determine the type of the file
-correctly. This is the default.
-
-!!! hint
-
-    Creating hardlinks is not possible between different filesystems. Hence,
-    if your [`tempDir`][tempdir] resides on a different filesystem (e.g. a
-    [tmpfs][tmpfs], which is sometimes used for `/tmp`), this will not work.
-
-### `--watch`
-
-> Configuration: `edit.watch`
-
-Automatically apply changes when files are saved, with the following limitations:
-
-* Only available when `chezmoi edit` is invoked with arguments (i.e.
-  argument-free `chezmoi edit` is not supported).
-* All edited files are applied when any file is saved.
-* Only the edited files are watched, not any dependent files (e.g.
-  `.chezmoitemplates` and `include`d files in templates are not watched).
-* Only works on operating systems supported by [fsnotify][fsnotify].
-* Only works if `edit.hardlink` is enabled and works.
-
-## Common flags
-
-### `-x`, `--exclude` *types*
-
---8<-- "common-flags/exclude.md"
-
-### `-i`, `--include` *types*
-
---8<-- "common-flags/include.md"
-
-### `--init`
-
---8<-- "common-flags/init.md"
-
-## Examples
-
-  ```sh
-  chezmoi edit ~/.bashrc
-  chezmoi edit ~/.bashrc --apply
-  chezmoi edit
-  ```
-
-[fsnotify]: https://github.com/fsnotify/fsnotify
-[modelines]: https://vimhelp.org/options.txt.html#auto-setting
-[tempdir]: /reference/configuration-file/variables.md#tempdir
-[tmpfs]: https://en.wikipedia.org/wiki/Tmpfs
-````
-
-## File: assets/chezmoi.io/docs/reference/commands/unmanaged.md
-````markdown
-# `unmanaged` [*path*...]
-
-List all unmanaged files in *path*s. When no *path*s are supplied, list all
-unmanaged files in the destination directory.
-
-It is an error to supply *path*s that are not found on the file system.
-
-## Common flags
-
-### `-x`, `--exclude` *types*
-
---8<-- "common-flags/exclude.md"
-
-### `-i`, `--include` *types*
-
---8<-- "common-flags/include.md"
-
-### `-0`, `--nul-path-separator`
-
---8<-- "common-flags/nul-path-separator.md"
-
-### `-p`, `--path-style` *style*
-
---8<-- "common-flags/path-style.md:no-source-tree"
-
-### `-t`, `--tree`
-
---8<-- "common-flags/tree.md"
-
-## Examples
-
-```sh
-chezmoi unmanaged
-chezmoi unmanaged ~/.config/chezmoi ~/.ssh
-```
-````
-
-## File: assets/chezmoi.io/docs/reference/configuration-file/interpreters.md
-````markdown
-# Interpreters
-
-<!-- FIXME: some of the following needs to be moved to the how-to -->
-
-The execution of scripts and hooks on Windows depends on the file extension.
-Windows will natively execute scripts with a `.bat`, `.cmd`, `.com`, and `.exe`
-extensions. Other extensions require an interpreter, which must be in your
-`%PATH%`.
-
-The default script interpreters are:
-
-| Extension | Command      | Arguments       |
-| --------- | ------------ | --------------- |
-| `.nu`     | `nu`         | *none*          |
-| `.pl`     | `perl`       | *none*          |
-| `.py`     | `python3`    | *none*          |
-| `.ps1`    | `pwsh`       | `-NoLogo -File` |
-| `.rb`     | `ruby`       | *none*          |
-
-Script interpreters can be added or overridden by adding the corresponding
-extension (without the leading dot) as a key under the `interpreters`
-section of the configuration file.
-
-!!! note
-
-    The leading `.` is dropped from *extension*, for example to specify the
-    interpreter for `.pl` files you configure `interpreters.pl` (where `.`
-    in this case just means "a child of" in the configuration file, however
-    that is specified in your preferred format).
-
-!!! example
-
-    To change the Python interpreter to `C:\Python39\python3.exe` and add a
-    Tcl/Tk interpreter, include the following in your config file:
-
-    ```toml title="~/.config/chezmoi/chezmoi.toml"
-    [interpreters.py]
-        command = 'C:\Python39\python3.exe'
-    [interpreters.tcl]
-        command = "tclsh"
-    ```
-
-    Or if using YAML:
-
-    ```yaml title="~/.config/chezmoi/chezmoi.yaml"
-    interpreters:
-      py:
-        command: "C:\Python39\python3.exe"
-      tcl:
-        command: "tclsh"
-    ```
-
-    Note that the TOML version can also be written like this, which
-    resembles the YAML version more and makes it clear that the key
-    for each file extension should not have a leading `.`:
-
-    ```toml title="~/.config/chezmoi/chezmoi.toml"
-    [interpreters]
-    py = { command = 'C:\Python39\python3.exe' }
-    tcl = { command = "tclsh" }
-    ```
-
-!!! info "PowerShell Core Installation"
-
-    PowerShell Core (`pwsh`) must be installed separately on most systems.
-    If you don't have it installed:
-
-    - **Windows**: Download from [PowerShell releases](https://github.com/PowerShell/PowerShell/releases)
-      or install via `winget install Microsoft.PowerShell`
-    - **Linux/macOS**: Follow instructions at [Installing PowerShell](https://learn.microsoft.com/powershell/scripting/install/installing-powershell)
-
-!!! note
-
-    chezmoi defaults to PowerShell Core (`pwsh`) for `.ps1` scripts as it
-    provides better UTF-8 support and cross-platform compatibility. On Windows,
-    if `pwsh` is not available, chezmoi will automatically fall back to Windows
-    PowerShell (`powershell`).
-
-    To explicitly use Windows PowerShell instead of the automatic selection,
-    include the following in your config file:
-
-    ```toml title="~/.config/chezmoi/chezmoi.toml"
-    [interpreters.ps1]
-        command = "powershell"
-        args = ["-NoLogo"]
-    ```
-
-If the script in the source state is a template (with a `.tmpl` extension), then
-chezmoi will strip the `.tmpl` extension and use the next remaining extension to
-determine the interpreter to use.
-````
-
-## File: assets/chezmoi.io/docs/reference/templates/lastpass-functions/index.md
-````markdown
-# LastPass functions
-
-The `lastpass*` template functions return structured data from
-[LastPass][lastpass] using the [LastPass CLI][cli] (`lpass`).
-
-[lastpass]: https://lastpass.com/
-[cli]: https://lastpass.github.io/lastpass-cli/lpass.1.html
-````
-
-## File: assets/chezmoi.io/docs/reference/templates/protonpass-functions/index.md
-````markdown
-# Proton Pass
-
-The `protonPass*` template functions return structured data from [Proton
-Pass][protonpass] using the [Proton Pass CLI][protonpass-cli] (`pass-cli`).
-
-[protonpass]: https://proton.me/pass
-[protonpass-cli]: https://protonpass.github.io/pass-cli/
-````
-
-## File: assets/chezmoi.io/docs/reference/source-state-attributes.md
-````markdown
-# Source state attributes
-
-chezmoi stores the source state of files, symbolic links, and directories in
-regular files and directories in the source directory (`~/.local/share/chezmoi`
-by default). This location can be overridden with the `-S` flag or by giving a
-value for `sourceDir` in the configuration file. Directory targets are
-represented as directories in the source state. All other target types are
-represented as files in the source state. Some state is encoded in the source
-file names.
-
-Attributes can be changed by renaming the file in the source state or with the
-[chattr][chattr] command.
-
-The following prefixes and suffixes are special, and are collectively referred
-to as "attributes":
-
-| Prefix        | Effect                                                                                           |
-| ------------- | ------------------------------------------------------------------------------------------------ |
-| `after_`      | Run script after updating the destination                                                        |
-| `before_`     | Run script before updating the destination                                                       |
-| `create_`     | Ensure that the file exists, and create it with contents if it does not                          |
-| `dot_`        | Rename to use a leading dot, e.g. `dot_foo` becomes `.foo`                                       |
-| `empty_`      | Ensure the file exists, even if is empty. By default, empty files are removed                    |
-| `encrypted_`  | Encrypt the file in the source state                                                             |
-| `external_`   | Ignore attributes in child entries                                                               |
-| `exact_`      | Remove anything not managed by chezmoi                                                           |
-| `executable_` | Add executable permissions to the target file                                                    |
-| `literal_`    | Stop parsing prefix attributes                                                                   |
-| `modify_`     | Treat the contents as a script that modifies an existing file                                    |
-| `once_`       | Only run the script if its contents have not been run successfully before                        |
-| `onchange_`   | Only run the script if its contents have not been run successfully before with the same filename |
-| `private_`    | Remove all group and world permissions from the target file or directory                         |
-| `readonly_`   | Remove all write permissions from the target file or directory                                   |
-| `remove_`     | Remove the file or symlink if it exists or the directory if it is empty                          |
-| `run_`        | Treat the contents as a script to run                                                            |
-| `symlink_`    | Create a symlink instead of a regular file                                                       |
-
-| Suffix     | Effect                                              |
-| ---------- | --------------------------------------------------- |
-| `.literal` | Stop parsing suffix attributes                      |
-| `.tmpl`    | Treat the contents of the source file as a template |
-
-Different target types allow different prefixes and suffixes. The order of
-prefixes is important.
-
-| Target type      | Source type | Allowed prefixes in order                                                         | Allowed suffixes |
-| ---------------- | ----------- | --------------------------------------------------------------------------------- | ---------------- |
-| Directory        | Directory   | `remove_`, `external_`, `exact_`, `private_`, `readonly_`, `dot_`                 | *none*           |
-| Regular file     | File        | `encrypted_`, `private_`, `readonly_`, `empty_`, `executable_`, `dot_`            | `.tmpl`          |
-| Create file      | File        | `create_`, `encrypted_`, `private_`, `readonly_`, `empty_`, `executable_`, `dot_` | `.tmpl`          |
-| Modify file      | File        | `modify_`, `encrypted_`, `private_`, `readonly_`, `executable_`, `dot_`           | `.tmpl`          |
-| Remove file      | File        | `remove_`, `dot_`                                                                 | *none*           |
-| Script           | File        | `run_`, `once_` or `onchange_`, `before_` or `after_`                             | `.tmpl`          |
-| Symbolic link    | File        | `symlink_`, `dot_`                                                                | `.tmpl`          |
-
-The `literal_` prefix and `.literal` suffix can appear anywhere and stop
-attribute parsing. This permits filenames that would otherwise conflict with
-chezmoi's attributes to be represented.
-
-In addition, if the source file is encrypted, the suffix `.age` (when age
-encryption is used) or `.asc` (when gpg encryption is used) is stripped. These
-suffixes can be overridden with the `age.suffix` and `gpg.suffix` configuration
-variables.
-
-chezmoi ignores all files and directories in the source directory that begin
-with a `.` with the exception of files and directories that begin with
-`.chezmoi`.
-
-[chattr]: /reference/commands/chattr.md
-````
-
-## File: assets/chezmoi.io/docs/reference/commands/age.md
-````markdown
-# `age`
-
-<!-- markdownlint-disable no-duplicate-heading -->
-
-Interact with age's passphrase-based encryption.
-
-## Subcommands
-
-### `age encrypt` [*file*...]
-
-Encrypt file or standard input.
-
-#### `-p`, `--passphrase`
-
-Decrypt with a passphrase.
-
-### `age decrypt` [*file*...]
-
-Decrypt file or standard input.
-
-#### `-p`, `--passphrase`
-
-Decrypt with a passphrase.
-
-## Examples
-
-```sh
-chezmoi age encrypt --passphrase plaintext.txt > ciphertext.txt
-chezmoi age decrypt --passphrase ciphertext.txt > decrypted-ciphertext.txt
-```
-````
-
-## File: assets/chezmoi.io/docs/reference/commands/chattr.md
-````markdown
-# `chattr` *modifier* *target*...
-
-Change the attributes and/or type of *target*s. *modifier* specifies what to
-modify.
-
-See [attributes][attributes] for a description of each attribute.
-
-Add attributes by specifying them or their abbreviations directly, optionally
-prefixed with a plus sign (`+`). Remove attributes by prefixing them or their
-attributes with the string `no` or a minus sign (`-`). The available attribute
-modifiers and their abbreviations are:
-
-| Attribute modifier | Abbreviation |
-| ------------------ | ------------ |
-| `after`            | `a`          |
-| `before`           | `b`          |
-| `empty`            | `e`          |
-| `encrypted`        | *none*       |
-| `exact`            | *none*       |
-| `executable`       | `x`          |
-| `external`         | *none*       |
-| `once`             | `o`          |
-| `onchange`         | *none*       |
-| `private`          | `p`          |
-| `readonly`         | `r`          |
-| `remove`           | *none*       |
-| `template`         | `t`          |
-
-The type of a target can be changed using a type modifier:
-
-| Type modifier |
-| ------------- |
-| `create`      |
-| `modify`      |
-| `script`      |
-| `symlink`     |
-
-The negative form of type modifiers, e.g. `nocreate`, changes the target to be
-a regular file if it is of that type, otherwise the type is left unchanged.
-
-Multiple modifications may be specified by separating them with a comma (`,`).
-If you use the `-`*modifier* form then you must put *modifier* after a `--` to
-prevent chezmoi from interpreting `-`*modifier* as an option.
-
-## Common flags
-
-### `-r`, `--recursive`
-
---8<-- "common-flags/recursive.md:default-false"
-
-## Examples
-
-```sh
-chezmoi chattr template ~/.bashrc
-chezmoi chattr noempty ~/.profile
-chezmoi chattr private,template ~/.netrc
-chezmoi chattr -- -x ~/.zshrc
-chezmoi chattr +create,+private ~/.kube/config
-```
-
-[attributes]: /reference/source-state-attributes.md
-````
-
-## File: assets/chezmoi.io/docs/reference/commands/docker.md
-````markdown
-# `docker`
-
-<!-- markdownlint-disable no-duplicate-heading -->
-
-!!! Warning
-
-    `docker` is an experimental command.
-
-!!! Hint
-
-    To use [podman](https://podman.io/) instead of Docker, set the
-    `docker.command` configuration variable to `podman`.
-
-Install chezmoi, run `chezmoi init --apply`, and optionally execute your shell
-in [Docker](https://docker.com/) containers.
-
-## Subcommands
-
-### `exec` *container-id* *init-args*...
-
-Install chezmoi, run `chezmoi init --apply *init-args*`, and execute your shell
-in the existing Docker container *container-id*.
-
-#### Flags
-
-##### `-i`, `--interactive`
-
-Keep stdin open even if not attached.
-
-##### `-p`, `--package-manager` *package-manager*
-
-Install chezmoi using *package-manager*, if possible. Valid values for
-*package-manager* include `apk`, `apt-get`, `brew`, `dnf`, `nix-env`, `pacman`,
-`port`, `pkg`, `rpm`, `snap`, `xbps-install`, and `zypper`. Otherwise, fall back
-to `curl` or `wget` installation. If neither `curl` nor `wget` are installed
-then install them with *package-manager*.
-
-##### `-s`, `--shell`
-
-After installing chezmoi, initializing your dotfiles, execute your shell. This
-is the default.
-
-### `run` *image-id* *init-args*...
-
-Create a new Docker container using *image-id*, and in it, install chezmoi, run
-`chezmoi init --apply *init-args*`, and execute your shell.
-
-#### Flags
-
-##### `-p`, `--package-manager` *package-manager*
-
-Install chezmoi using *package-manager*, if possible. Valid values for
-*package-manager* include `apk`, `apt-get`, `brew`, `dnf`, `nix-env`, `pacman`,
-`port`, `pkg`, `rpm`, `snap`, `xbps-install`, and `zypper`. Otherwise, fall back
-to `curl` or `wget` installation. If neither `curl` nor `wget` are installed
-then install them with *package-manager*.
-
-## Examples
-
-```sh
-chezmoi docker exec $CONTAINER_ID $GITHUB_USERNAME
-chezmoi docker run -p apk alpine:latest $GITHUB_USERNAME
-```
-````
-
-## File: assets/chezmoi.io/docs/reference/commands/secret.md
-````markdown
-# `secret`
-
-<!-- markdownlint-disable no-duplicate-heading -->
-
-Run a secret manager's CLI, passing any extra arguments to the secret manager's
-CLI. This is primarily for verifying chezmoi's integration with a custom secret
-manager. Normally you would use chezmoi's existing template functions to retrieve secrets.
-
-!!! note
-
-    If you need to pass flags to the secret manager's CLI you must separate
-    them with `--` to prevent chezmoi from interpreting them.
-
-## Subcommands
-
-### `secret keyring delete`
-
-#### `--service` *string*
-
-Name of the service.
-
-#### `--user` *string*
-
-Name of the user.
-
-### `secret keyring get`
-
-#### `--service` *string*
-
-Name of the service.
-
-#### `--user` *string*
-
-Name of the user.
-
-### `secret keyring set`
-
-#### `--service` *string*
-
-Name of the service.
-
-#### `--user` *string*
-
-Name of the user.
-
-#### `--value` *string*
-
-New value.
-
-## Examples
-
-```sh
-chezmoi secret keyring set --service=service --user=user --value=password
-chezmoi secret keyring get --service=service --user=user
-chezmoi secret keyring delete --service=service --user=user
-```
-
-## Notes
-
-!!! warning
-
-    On FreeBSD, the `secret keyring` command is only available if chezmoi was
-    compiled with cgo enabled. The official release binaries of chezmoi are
-    **not** compiled with cgo enabled, and `secret keyring` command is not
-    available.
-````
-
-## File: assets/chezmoi.io/docs/reference/templates/protonpass-functions/protonPass.md
-````markdown
-# `protonPass` *uri*
-
-`protonPass` returns the item associated with *uri* from [Proton
-Pass][protonpass] using the [Proton Pass CLI][protonpass-cli].
-
-!!! example
-
-    ```
-    {{ protonPass "pass://$SHARE_ID/$ITEM_ID/$FIELD" }}
-    ```
-
-[protonpass]: https://proton.me/pass
-[protonpass-cli]: https://protonpass.github.io/pass-cli/
-````
-
-## File: assets/chezmoi.io/docs/reference/templates/protonpass-functions/protonPassJSON.md
-````markdown
-# `protonPassJSON` *uri*
-
-`protonPassJSON` returns the structured data associated with *uri* from [Proton
-Pass][protonpass] using the [Proton Pass CLI][protonpass-cli].
-
-!!! example
-
-    ```
-    {{ (protonPassJSON "pass://$SHARE_ID/$ITEM_ID").item.content.content.key.password }}
-    ```
-
-[protonpass]: https://proton.me/pass
-[protonpass-cli]: https://protonpass.github.io/pass-cli/
 ````
