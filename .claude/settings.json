@@ -1,0 +1,40 @@
+{
+    "permissions": {
+	"allow": [
+		"Bash(rm .claude/skills/chezmoi-drift/:*)",
+		"Bash(rmdir .claude/skills/chezmoi-drift/:*)",
+		"Bash(chmod .claude/skills/chezmoi-drift/:*)",
+		"Bash(ls:*)",
+		"Bash(uvx:*)",
+		"Bash(chezmoi diff:*)",
+		"Bash(chezmoi doctor:*)",
+		"Bash(chezmoi dump-config:*)",
+		"Bash(chezmoi source-path:*)"
+		],
+	"deny": [
+		"Bash(chezmoi apply:*)",
+		"Bash(chezmoi add:*)",
+		"Bash(chezmoi manage:*)",
+		"Bash(chezmoi edit:*)",
+		"Bash(chezmoi forget:*)",
+		"Bash(chezmoi unmanage:*)",
+		"Bash(chezmoi destroy:*)",
+		"Bash(chezmoi remove:*)",
+		"Bash(chezmoi rm:*)",
+		"Bash(chezmoi re-add:*)",
+		"Bash(chezmoi merge:*)",
+		"Bash(chezmoi import:*)",
+		"Bash(chezmoi init:*)",
+		"Bash(chezmoi update:*)",
+		"Bash(chezmoi purge:*)",
+		"Bash(chezmoi chattr:*)",
+		"Bash(chezmoi git:*)",
+		"Bash(chezmoi state:*)",
+		"Bash(chezmoi encrypt:*)",
+		"Bash(chezmoi decrypt:*)",
+		"Bash(chezmoi upgrade:*)",
+		"Bash(chezmoi ssh:*)",
+		"Bash(chezmoi docker:*)"
+	]
+    }
+}

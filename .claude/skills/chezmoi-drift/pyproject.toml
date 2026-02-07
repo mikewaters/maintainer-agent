@@ -1,0 +1,16 @@
+[project]
+name = "chezmoi-audit"
+version = "0.1.0"
+description = "Read-only chezmoi diagnostic report with Rich output"
+requires-python = ">=3.11"
+dependencies = ["rich"]
+
+[project.scripts]
+chezmoi-audit = "chezmoi_audit_rich:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+only-include = ["chezmoi_audit_rich.py"]
