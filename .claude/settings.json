@@ -5,6 +5,7 @@
 		"Bash(rmdir .claude/skills/chezmoi-drift/:*)",
 		"Bash(chmod .claude/skills/chezmoi-drift/:*)",
 		"Bash(ls *)",
+		"Bash(which:*)",
 		"Bash(git add:*)",
 		"Bash(git commit:*)",
 		"Bash(wc:*)",

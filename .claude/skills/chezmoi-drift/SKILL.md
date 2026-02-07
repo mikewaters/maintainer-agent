@@ -35,6 +35,8 @@ uvx --from .claude/skills/chezmoi-drift chezmoi-audit              # health + dr
 uvx --from .claude/skills/chezmoi-drift chezmoi-audit --drift       # also show full diff
 uvx --from .claude/skills/chezmoi-drift chezmoi-audit --managed     # also list all managed entries
 uvx --from .claude/skills/chezmoi-drift chezmoi-audit --all         # everything
+uvx --from .claude/skills/chezmoi-drift chezmoi-audit --report      # structured JSON for Claude
+uvx --from .claude/skills/chezmoi-drift chezmoi-audit --report 2>/dev/null  # suppress build noise
 ```
 
 Fallback (plain text, no dependencies beyond chezmoi):
@@ -165,6 +167,8 @@ When reporting to the operator:
 - Always clarify what the operator would need to run if they want to fix drift (e.g., `chezmoi apply` or `chezmoi add`), but never run those commands
 
 ### Drift Report Format
+
+**Preferred workflow**: Run `chezmoi-audit --report` to get pre-analyzed JSON with grouped items, risk classifications, diff summaries, and remediation commands. Use this output to populate the drift report format below, adding human-readable interpretation and judgment. Only fall back to manual `chezmoi status` + `chezmoi diff` when the script is unavailable.
 
 For **drift detection**, always use this structured format:
 
